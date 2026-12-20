@@ -25,10 +25,8 @@ pub fn load_map_from_file() -> HashMap<String, String> {
     HashMap::new()
 }
 /// Saves titles to .srt format
-pub fn save_final(_map: HashMap<String, String>, _content: Vec<String>) -> () {
-
-}
+pub fn save_final(_map: HashMap<String, String>, _content: Vec<String>) -> () {}
 /// Recieves input from user for titles
-pub fn get_input(_map: HashMap<String, String>, _context: Vec<String>, _index: usize) ->String {
+pub fn get_input(_map: HashMap<String, String>, _context: Vec<String>, _index: usize) -> String {
     String::new()
 }
