@@ -34,12 +34,58 @@ pub fn load_to_vec(file_name: String) -> Vec<String> {
         .collect();
     subtitles
 }
-/// Loads hashmap from translation.json
-pub fn load_map_from_file() -> HashMap<String, String> {
-    HashMap::new()
+/// Loads hashmap from file_name
+pub fn load_map_from_file(file_name: String) -> HashMap<String, String> {
+    let content = match fs::read_to_string(file_name) {
+        Ok(c) => c,
+        Err(_) => return HashMap::new(),
+    };
+    let mut map = HashMap::new();
+    // Expecting JSON file with { "key": "value", ... }
+    match serde_json::from_str::<HashMap<String, String>>(&content) {
+        Ok(parsed) => map = parsed,
+        Err(_) => (),
+    }
+    map
 }
+
 /// Saves titles to .srt format
-pub fn save_final(_map: HashMap<String, String>, _content: Vec<String>) -> () {}
+pub fn save_final(
+    map: HashMap<String, String>,
+    translation_file_new: String,
+    former_srt_source: String,
+) {
+    // Split the original SRT source into subtitle blocks
+    let blocks: Vec<&str> = former_srt_source.split("\n\n").collect();
+    let mut output = String::new();
+
+    for block in blocks {
+        // Split each block into lines
+        let mut lines = block.lines();
+        // First line: index
+        if let Some(index) = lines.next() {
+            output.push_str(index);
+            output.push('\n');
+        }
+        // Second line: timecode
+        if let Some(timecode) = lines.next() {
+            output.push_str(timecode);
+            output.push('\n');
+        }
+        // Remaining lines: subtitle text
+        let subtitle_lines: Vec<&str> = lines.collect();
+        for line in subtitle_lines {
+            let translated = map.get(line).cloned().unwrap_or_else(|| line.to_string());
+            output.push_str(&translated);
+            output.push('\n');
+        }
+        output.push('\n');
+    }
+
+    // Save to file
+    let _ = std::fs::write(translation_file_new, output);
+}
+
 /// Recieves input from user for titles
 pub fn get_input(map: HashMap<String, String>, context: Vec<String>, index: usize) -> String {
     if map.contains_key(&context[index]) {
