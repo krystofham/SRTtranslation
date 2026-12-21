@@ -28,8 +28,8 @@ pub fn load_to_vec(file_name: String) -> Vec<String> {
     let subtitles: Vec<String> = content
         .split("\n\n")
         .map(|s| s.to_string())
-        .map(parser::filter_numbers)
-        .map(parser::filter_dates)
+        // .map(parser::filter_numbers)
+        // .map(parser::filter_dates)
         .filter(|s| !s.is_empty())
         .collect();
     subtitles
@@ -50,40 +50,51 @@ pub fn load_map_from_file(file_name: String) -> HashMap<String, String> {
 }
 
 /// Saves titles to .srt format
+
 pub fn save_final(
     map: HashMap<String, String>,
     translation_file_new: String,
     former_srt_source: String,
 ) {
-    // Split the original SRT source into subtitle blocks
-    let blocks: Vec<&str> = former_srt_source.split("\n\n").collect();
+    // Načtení původního SRT souboru
+    let content =
+        std::fs::read_to_string(&former_srt_source).expect("Failed to read source SRT file");
+
+    let blocks: Vec<&str> = content
+        .split("\n\n")
+        .filter(|block| !block.trim().is_empty())
+        .collect();
+
     let mut output = String::new();
 
     for block in blocks {
-        // Split each block into lines
-        let mut lines = block.lines();
-        // First line: index
-        if let Some(index) = lines.next() {
-            output.push_str(index);
-            output.push('\n');
+        let lines: Vec<&str> = block.lines().collect();
+
+        if lines.len() < 3 {
+            output.push_str(block);
+            output.push_str("\n\n");
+            continue;
         }
-        // Second line: timecode
-        if let Some(timecode) = lines.next() {
-            output.push_str(timecode);
+
+        // Hledáme překlad podle celého původního bloku
+        if let Some(translated_text) = map.get(block) {
+            output.push_str(lines[0]);
             output.push('\n');
-        }
-        // Remaining lines: subtitle text
-        let subtitle_lines: Vec<&str> = lines.collect();
-        for line in subtitle_lines {
-            let translated = map.get(line).cloned().unwrap_or_else(|| line.to_string());
-            output.push_str(&translated);
+
+            output.push_str(lines[1]);
             output.push('\n');
+
+            output.push_str(translated_text);
+        } else {
+            // Bez překladu ponecháme původní blok
+            output.push_str(block);
         }
-        output.push('\n');
+
+        output.push_str("\n\n");
     }
 
-    // Save to file
-    let _ = std::fs::write(translation_file_new, output);
+    std::fs::write(&translation_file_new, output).expect("Failed to save translated SRT file");
+    std::process::exit(0);
 }
 
 /// Recieves input from user for titles
@@ -94,23 +105,29 @@ pub fn get_input(map: HashMap<String, String>, context: Vec<String>, index: usiz
     let not_translated_lines: Vec<String> = parser::get_five_lines(context.clone(), index);
     let translated_lines: Vec<String> =
         parser::get_translated_lines(not_translated_lines.clone(), map.clone());
-    for i in 0..4 {
+    for i in 0..5 {
         println!(
             "{}. {}: {}",
             i, not_translated_lines[i], translated_lines[i]
         );
     }
+    println!("");
     println!("Enter a translation.");
     let mut input: String = String::new();
     io::stdin().read_line(&mut input).unwrap();
-    input
+    input.trim().to_string()
 }
 pub fn get_info() -> (String, String) {
+    println!("Enter a source of translation file. If doesn't exist, enter anything");
     let mut source_of_translation_file: String = String::new();
     io::stdin()
         .read_line(&mut source_of_translation_file)
         .unwrap();
+    println!("Enter a source of lyrics file.");
     let mut source_of_lyrics_file: String = String::new();
     io::stdin().read_line(&mut source_of_lyrics_file).unwrap();
-    (source_of_translation_file, source_of_lyrics_file)
+    (
+        source_of_translation_file.trim().to_string(),
+        source_of_lyrics_file.trim().to_string(),
+    )
 }

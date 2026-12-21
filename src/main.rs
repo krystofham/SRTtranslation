@@ -22,13 +22,15 @@ fn main() {
                 let str: String = loading::get_input(map.clone(), content.clone(), index);
                 map.insert(<String as Clone>::clone(&content[index]), str);
             } else if status_code == 1 {
+                println!("Detected save");
                 // SAVE
                 save_final(
                     map.clone(),
-                    source_of_translation_file.clone(),
+                    String::from("newtranslation.srt"),
                     source_of_lyrics_file.clone(),
                 );
             } else if status_code == 2 {
+                println!("detected jump");
                 // jump
                 let line: usize = handle_jump();
                 index = line;
@@ -38,7 +40,7 @@ fn main() {
     }
     loading::save_final(
         map.clone(),
-        String::from("translation"),
-        String::from("source"),
+        String::from("newtranslation.srt"),
+        source_of_lyrics_file.clone(),
     );
 }

@@ -7,10 +7,11 @@ pub fn check_if_is_special() -> usize {
     io::stdin()
         .read_line(&mut a)
         .expect("Failed to read input, enter a number");
-    if a.starts_with('\\') {
-        if a == "\\jump" {
+    a = a.trim().to_string();
+    if a.starts_with('#') {
+        if a == "#jump" {
             return 2;
-        } else if a == "\\save" {
+        } else if a == "#save" {
             return 1;
         }
     }
