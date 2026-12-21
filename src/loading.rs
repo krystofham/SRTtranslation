@@ -105,3 +105,12 @@ pub fn get_input(map: HashMap<String, String>, context: Vec<String>, index: usiz
     io::stdin().read_line(&mut input).unwrap();
     input
 }
+pub fn get_info() -> (String, String) {
+    let mut source_of_translation_file: String = String::new();
+    io::stdin()
+        .read_line(&mut source_of_translation_file)
+        .unwrap();
+    let mut source_of_lyrics_file: String = String::new();
+    io::stdin().read_line(&mut source_of_lyrics_file).unwrap();
+    (source_of_translation_file, source_of_lyrics_file)
+}

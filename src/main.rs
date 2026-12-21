@@ -2,15 +2,17 @@ mod buffer;
 mod loading;
 mod parser;
 mod special;
-use std::{vec::Vec};
+use std::vec::Vec;
 
 use crate::{loading::save_final, special::handle_jump};
 
 fn main() {
-    let mut map: std::collections::HashMap<String, String> = loading::load_map_from_file();
+    let (source_of_translation_file, source_of_lyrics_file) = loading::get_info();
+    let mut map: std::collections::HashMap<String, String> =
+        loading::load_map_from_file(source_of_translation_file.clone());
     // TODO: Loads filename by user
     let mut index: usize = 0;
-    let content: Vec<String> = loading::load_to_vec(String::from("source"));
+    let content: Vec<String> = loading::load_to_vec(source_of_lyrics_file.clone());
     let count_of_lines: usize = content.len();
     while index < count_of_lines {
         if !(map.contains_key(&content[index])) {
@@ -21,7 +23,11 @@ fn main() {
                 map.insert(<String as Clone>::clone(&content[index]), str);
             } else if status_code == 1 {
                 // SAVE
-                save_final(map, String::from("translation"), String::from("source"));
+                save_final(
+                    map.clone(),
+                    source_of_translation_file.clone(),
+                    source_of_lyrics_file.clone(),
+                );
             } else if status_code == 2 {
                 // jump
                 let line: usize = handle_jump();
@@ -30,5 +36,9 @@ fn main() {
         }
         index += 1;
     }
-    loading::save_final(map.clone(), String::from("translation"), String::from("source"));
+    loading::save_final(
+        map.clone(),
+        String::from("translation"),
+        String::from("source"),
+    );
 }

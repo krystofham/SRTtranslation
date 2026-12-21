@@ -3,7 +3,7 @@ use std::io;
 /// Supported: `\\jump' -> ask once more for line jumps on that line and skips (status 2)
 /// `\\save' -> saves and exit program (status 1)
 pub fn check_if_is_special() -> usize {
-    let mut  a = String::new();
+    let mut a = String::new();
     io::stdin()
         .read_line(&mut a)
         .expect("Failed to read input, enter a number");
