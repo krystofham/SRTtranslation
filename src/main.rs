@@ -1,15 +1,12 @@
 mod buffer;
 mod loading;
+mod parser;
 mod special;
 use std::vec::Vec;
-//TODO -- PASSING BY REFERENCE
-fn in_map(a: &std::collections::HashMap<String, String>, b: &str) -> bool {
-    a.contains_key(b)
-}
 
 fn main() {
     let mut map: std::collections::HashMap<String, String> = loading::load_map_from_file();
-    // Loads filename by user
+    // TODO: Loads filename by user
     let mut index: usize = 0;
     let content: Vec<String> = loading::load_to_vec();
     let count_of_lines: usize = content.len();

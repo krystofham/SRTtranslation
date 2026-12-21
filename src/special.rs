@@ -20,7 +20,7 @@ pub fn check_if_is_special(
     (false, 0)
 }
 fn handle_jump() -> usize {
-    let mut input = String::new();
+    let mut input: String = String::new();
     std::println!("Enter a number that you want to jump to");
     io::stdin()
         .read_line(&mut input)
