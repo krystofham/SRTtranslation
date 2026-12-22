@@ -21,7 +21,9 @@ fn main() {
             if status_code == 0 {
                 // scan for input
                 let str: String = loading::get_input(&map, &content, index, &content[index]);
-                map.insert(<String as Clone>::clone(&content[index]), str);
+                if !str.is_empty() {
+                    map.insert(<String as Clone>::clone(&content[index]), str);
+                }
             } else if status_code == 1 {
                 println!("Detected save");
                 // SAVE
@@ -35,7 +37,7 @@ fn main() {
                 // jump
                 let line: usize = handle_jump();
                 index = line - 1;
-            } else if status_code == 3 {
+            } else if status_code == 3 || index % 10 == 0 {
                 println!("Detected build");
                 loading::save_json(&map, String::from("translation.json"));
             }
