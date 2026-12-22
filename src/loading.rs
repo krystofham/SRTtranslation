@@ -1,24 +1,6 @@
 use crate::parser;
 use std::collections::HashMap;
 use std::{fs, io};
-/// Legacy
-#[warn(dead_code)]
-pub fn load_file() -> Option<String> {
-    fs::read_to_string("translation.json").ok()
-}
-/// Legacy
-#[warn(dead_code)]
-pub fn load_line(i: usize) {
-    let content: String = load_file().unwrap_or_default();
-    let pieces: Vec<&str> = content.split('\n').collect();
-    let mut pieces_new: Vec<&str> = Vec::new();
-    for index in pieces.iter().enumerate() {
-        if !(index.0 < i + 2 && index.0 > i - 2) {
-            pieces_new.push(index.1);
-        }
-    }
-    drop(pieces);
-}
 /// Loads titles from .srt
 /// Completely parsed.
 pub fn load_to_vec(file_name: String) -> Vec<String> {
@@ -50,13 +32,11 @@ pub fn load_map_from_file(file_name: String) -> HashMap<String, String> {
 }
 
 /// Saves titles to .srt format
-
 pub fn save_final(
-    map: HashMap<String, String>,
+    map: &HashMap<String, String>,
     translation_file_new: String,
     former_srt_source: String,
 ) {
-    // Načtení původního SRT souboru
     let content =
         std::fs::read_to_string(&former_srt_source).expect("Failed to read source SRT file");
 
@@ -76,7 +56,6 @@ pub fn save_final(
             continue;
         }
 
-        // Hledáme překlad podle celého původního bloku
         if let Some(translated_text) = map.get(block) {
             output.push_str(lines[0]);
             output.push('\n');
@@ -98,13 +77,14 @@ pub fn save_final(
 }
 
 /// Recieves input from user for titles
-pub fn get_input(map: HashMap<String, String>, context: Vec<String>, index: usize) -> String {
-    if map.contains_key(&context[index]) {
-        return map[&context[index]].clone();
-    }
-    let not_translated_lines: Vec<String> = parser::get_five_lines(context.clone(), index);
-    let translated_lines: Vec<String> =
-        parser::get_translated_lines(not_translated_lines.clone(), map.clone());
+pub fn get_input(
+    map: &HashMap<String, String>,
+    context: &Vec<String>,
+    index: usize,
+    current_line: &str,
+) -> String {
+    let not_translated_lines: Vec<String> = parser::get_five_lines(&context, index);
+    let translated_lines: Vec<String> = parser::get_translated_lines(&not_translated_lines, &map);
     for i in 0..5 {
         println!(
             "{}. {}: {}",
@@ -112,11 +92,13 @@ pub fn get_input(map: HashMap<String, String>, context: Vec<String>, index: usiz
         );
     }
     println!("");
-    println!("Enter a translation.");
+    println!("Enter a translation of this: {}", current_line);
     let mut input: String = String::new();
     io::stdin().read_line(&mut input).unwrap();
     input.trim().to_string()
 }
+
+/// Gets initial info from user about files;
 pub fn get_info() -> (String, String) {
     println!("Enter a source of translation file. If doesn't exist, enter anything");
     let mut source_of_translation_file: String = String::new();
@@ -130,4 +112,10 @@ pub fn get_info() -> (String, String) {
         source_of_translation_file.trim().to_string(),
         source_of_lyrics_file.trim().to_string(),
     )
+}
+pub fn save_json(map: &HashMap<String, String>, json_file: String) {
+    let json = serde_json::to_string_pretty(map).expect("Failed to serialize map to JSON");
+    std::fs::write(&json_file, json).expect("Failed to save JSON file");
+    println!("JSON saved to {}", json_file);
+    std::process::exit(0);
 }
